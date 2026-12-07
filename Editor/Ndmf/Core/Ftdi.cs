@@ -76,11 +76,14 @@ namespace KusakaFactory.Zatools.Ndmf.Core
         internal static IEnumerable<FtdiDiagnostic> CheckDescriptorSettings(VRCAvatarDescriptor descriptor, Definition definition)
         {
             var eyeLook = descriptor.customEyeLookSettings;
+            var eyeGazeMode = definition.EyeGazeMode ?? eyeLook.eyeGazeMode;
+            var eyelidType = definition.EyelidType ?? eyeLook.eyelidType;
+            var lipSync = definition.LipSync ?? descriptor.lipSync;
             return CheckDescriptorSettings(
                 definition,
-                descriptor.enableEyeLook && eyeLook.eyeGazeMode == EyeGazeMode.BoneRotation,
-                descriptor.enableEyeLook && eyeLook.eyelidType != EyelidType.None && eyeLook.eyelidType != EyelidType.FaceTracking,
-                descriptor.lipSync == LipSyncStyle.VisemeBlendShapeFaceTracking);
+                descriptor.enableEyeLook && eyeGazeMode == EyeGazeMode.BoneRotation,
+                descriptor.enableEyeLook && eyelidType != EyelidType.None && eyelidType != EyelidType.FaceTracking,
+                lipSync == LipSyncStyle.VisemeBlendShapeFaceTracking);
         }
 
         internal static IEnumerable<FtdiDiagnostic> CheckDescriptorSettings(Definition definition, bool gazeDisabled, bool blinkDisabled, bool visemesAvailable)
@@ -124,6 +127,14 @@ namespace KusakaFactory.Zatools.Ndmf.Core
             {
                 descriptor.visemeDampenMode = configuration.VisemeDampen.Value.Mode;
                 descriptor.visemeDampenAmount = configuration.VisemeDampen.Value.Amount;
+            }
+            if (configuration.LipSync.HasValue) descriptor.lipSync = configuration.LipSync.Value;
+            if (configuration.EyeGazeMode.HasValue || configuration.EyelidType.HasValue)
+            {
+                var eyeLook = descriptor.customEyeLookSettings;
+                if (configuration.EyeGazeMode.HasValue) eyeLook.eyeGazeMode = configuration.EyeGazeMode.Value;
+                if (configuration.EyelidType.HasValue) eyeLook.eyelidType = configuration.EyelidType.Value;
+                descriptor.customEyeLookSettings = eyeLook;
             }
             descriptor.faceTrackingMeshes = configuration.Meshes.ToList();
             descriptor.faceTrackingBlendshapesSetList = configuration.BlendShapeSets.ToList();
@@ -308,6 +319,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
         {
             internal bool? UseAllTrackingKeys;
             internal VisemeDampen? VisemeDampen;
+            internal LipSyncStyle? LipSync;
+            internal EyeGazeMode? EyeGazeMode;
+            internal EyelidType? EyelidType;
             internal readonly List<BlendShapeSet> BlendShapeSets = new List<BlendShapeSet>();
             internal readonly List<ParameterBehavior> ParameterBehaviors = new List<ParameterBehavior>();
         }
@@ -342,6 +356,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
         {
             internal bool? UseAllTrackingKeys;
             internal VisemeDampen? VisemeDampen;
+            internal LipSyncStyle? LipSync;
+            internal EyeGazeMode? EyeGazeMode;
+            internal EyelidType? EyelidType;
             internal ImmutableArray<SkinnedMeshRenderer> Meshes;
             internal ImmutableArray<SdkBlendShapeSet> BlendShapeSets;
             internal ImmutableArray<SdkParameterBehavior> ParameterBehaviors;
@@ -358,6 +375,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
             private readonly Dictionary<(TargetMode, string), UnityObject> _outputs = new Dictionary<(TargetMode, string), UnityObject>();
             private (bool Value, UnityObject Context)? _useAllTrackingKeys;
             private (VisemeDampen Value, UnityObject Context)? _visemeDampen;
+            private (LipSyncStyle Value, UnityObject Context)? _lipSync;
+            private (EyeGazeMode Value, UnityObject Context)? _eyeGazeMode;
+            private (EyelidType Value, UnityObject Context)? _eyelidType;
             private UnityObject _existing;
 
             internal Merger(List<FtdiDiagnostic> diagnostics)
@@ -371,31 +391,11 @@ namespace KusakaFactory.Zatools.Ndmf.Core
                 var definition = source.Definition;
                 if (source.Existing) _existing = context;
 
-                if (definition.UseAllTrackingKeys.HasValue)
-                {
-                    var value = definition.UseAllTrackingKeys.Value;
-                    if (!_useAllTrackingKeys.HasValue)
-                    {
-                        _useAllTrackingKeys = (value, context);
-                    }
-                    else if (_useAllTrackingKeys.Value.Value != value)
-                    {
-                        Report(FtdiDiagnosticCode.UseAllTrackingKeysConflict, context, ContextName(_useAllTrackingKeys.Value.Context));
-                    }
-                }
-
-                if (definition.VisemeDampen.HasValue)
-                {
-                    var value = definition.VisemeDampen.Value;
-                    if (!_visemeDampen.HasValue)
-                    {
-                        _visemeDampen = (value, context);
-                    }
-                    else if (!_visemeDampen.Value.Value.Equals(value))
-                    {
-                        Report(FtdiDiagnosticCode.VisemeDampenConflict, context, ContextName(_visemeDampen.Value.Context));
-                    }
-                }
+                AddGlobal(ref _useAllTrackingKeys, definition.UseAllTrackingKeys, context, FtdiDiagnosticCode.UseAllTrackingKeysConflict);
+                AddGlobal(ref _visemeDampen, definition.VisemeDampen, context, FtdiDiagnosticCode.VisemeDampenConflict);
+                AddGlobal(ref _lipSync, definition.LipSync, context, FtdiDiagnosticCode.LipSyncConflict);
+                AddGlobal(ref _eyeGazeMode, definition.EyeGazeMode, context, FtdiDiagnosticCode.EyeGazeModeConflict);
+                AddGlobal(ref _eyelidType, definition.EyelidType, context, FtdiDiagnosticCode.EyelidTypeConflict);
 
                 foreach (var mesh in source.Meshes ?? Array.Empty<SkinnedMeshRenderer>())
                 {
@@ -447,10 +447,27 @@ namespace KusakaFactory.Zatools.Ndmf.Core
                 {
                     UseAllTrackingKeys = _useAllTrackingKeys?.Value,
                     VisemeDampen = _visemeDampen?.Value,
+                    LipSync = _lipSync?.Value,
+                    EyeGazeMode = _eyeGazeMode?.Value,
+                    EyelidType = _eyelidType?.Value,
                     Meshes = _meshes.ToImmutableArray(),
                     BlendShapeSets = _sets.Select((s) => s.ToSdk()).ToImmutableArray(),
                     ParameterBehaviors = _behaviors.Select((b) => ToSdk(b.Behavior)).ToImmutableArray(),
                 };
+            }
+
+            private void AddGlobal<T>(ref (T Value, UnityObject Context)? merged, T? value, UnityObject context, FtdiDiagnosticCode conflict)
+                where T : struct
+            {
+                if (!value.HasValue) return;
+                if (!merged.HasValue)
+                {
+                    merged = (value.Value, context);
+                }
+                else if (!EqualityComparer<T>.Default.Equals(merged.Value.Value, value.Value))
+                {
+                    Report(conflict, context, ContextName(merged.Value.Context));
+                }
             }
 
             private void AddSet(BlendShapeSet set, UnityObject context)
@@ -611,6 +628,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
         DefaultWeightConflict,
         UseAllTrackingKeysConflict,
         VisemeDampenConflict,
+        LipSyncConflict,
+        EyeGazeModeConflict,
+        EyelidTypeConflict,
         UnknownBlendShapeSet,
         NonBasicTrackingKey,
         TooManyMeshes,

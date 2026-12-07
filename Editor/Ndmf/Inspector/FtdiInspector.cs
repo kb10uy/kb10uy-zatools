@@ -1,4 +1,5 @@
 #if ZATOOLS_HAS_VRCSDK_FACE_TRACKING
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,6 +15,7 @@ using KusakaFactory.Zatools.Ndmf.Core;
 using KusakaFactory.Zatools.Runtime;
 using CombineMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorCombineMode;
 using TargetMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorTargetMode;
+using VisemeDampenMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.VisemeDampenMode;
 
 namespace KusakaFactory.Zatools.Ndmf.Inspector
 {
@@ -165,10 +167,11 @@ namespace KusakaFactory.Zatools.Ndmf.Inspector
         {
             var localSets = new HashSet<string>(definition.BlendShapeSets.Select((s) => s.Name));
 
-            var useAllTrackingKeys = definition.UseAllTrackingKeys.HasValue
-                ? (definition.UseAllTrackingKeys.Value ? "true" : "false")
-                : Localized("ftdi.inspector.unspecified");
-            _summaryContainer.Add(SummaryHeading("UseAllTrackingKeys", useAllTrackingKeys));
+            _summaryContainer.Add(SummaryHeading("UseAllTrackingKeys", DescribeGlobal(definition.UseAllTrackingKeys, (v) => v ? "true" : "false")));
+            _summaryContainer.Add(SummaryHeading("VisemeDampen", DescribeGlobal(definition.VisemeDampen, DescribeVisemeDampen)));
+            _summaryContainer.Add(SummaryHeading("LipSync", DescribeGlobal(definition.LipSync, (v) => v.ToString())));
+            _summaryContainer.Add(SummaryHeading("EyeGazeMode", DescribeGlobal(definition.EyeGazeMode, (v) => v.ToString())));
+            _summaryContainer.Add(SummaryHeading("EyelidType", DescribeGlobal(definition.EyelidType, (v) => v.ToString())));
 
             _summaryContainer.Add(SummaryHeading("BlendShapeSets", definition.BlendShapeSets.Count.ToString()));
             foreach (var set in definition.BlendShapeSets)
@@ -201,6 +204,18 @@ namespace KusakaFactory.Zatools.Ndmf.Inspector
                 detailCell.AddToClassList("ftdi-summary__cell--wrap");
                 _summaryContainer.Add(SummaryEntry(header, SummaryRow(true, detailCell)));
             }
+        }
+
+        private static string DescribeGlobal<T>(T? value, Func<T, string> describe) where T : struct
+        {
+            return value.HasValue ? describe(value.Value) : Localized("ftdi.inspector.unspecified");
+        }
+
+        private static string DescribeVisemeDampen(Ftdi.VisemeDampen visemeDampen)
+        {
+            return visemeDampen.Mode == VisemeDampenMode.None
+                ? visemeDampen.Mode.ToString()
+                : $"{visemeDampen.Mode} {visemeDampen.Amount:0.###}";
         }
 
         private static string DescribeExpression(Ftdi.ParameterBehavior behavior)

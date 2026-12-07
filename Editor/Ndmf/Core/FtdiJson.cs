@@ -10,6 +10,9 @@ using Newtonsoft.Json.Linq;
 using TargetMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorTargetMode;
 using CombineMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorCombineMode;
 using VisemeDampenMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.VisemeDampenMode;
+using LipSyncStyle = VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle;
+using EyelidType = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.EyelidType;
+using EyeGazeMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.CustomEyeLookSettings.EyeGazeMode;
 
 namespace KusakaFactory.Zatools.Ndmf.Core
 {
@@ -64,6 +67,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
                     ["Amount"] = definition.VisemeDampen.Value.Amount,
                 };
             }
+            if (definition.LipSync.HasValue) root["LipSync"] = definition.LipSync.Value.ToString();
+            if (definition.EyeGazeMode.HasValue) root["EyeGazeMode"] = definition.EyeGazeMode.Value.ToString();
+            if (definition.EyelidType.HasValue) root["EyelidType"] = definition.EyelidType.Value.ToString();
 
             root["BlendShapeSets"] = new JArray(definition.BlendShapeSets.Select(WriteSet));
             root["ParameterBehaviors"] = new JArray(definition.ParameterBehaviors.Select(WriteBehavior));
@@ -135,7 +141,13 @@ namespace KusakaFactory.Zatools.Ndmf.Core
 
             internal Ftdi.Definition Build(RootDto root)
             {
-                var definition = new Ftdi.Definition { UseAllTrackingKeys = root.UseAllTrackingKeys };
+                var definition = new Ftdi.Definition
+                {
+                    UseAllTrackingKeys = root.UseAllTrackingKeys,
+                    LipSync = root.LipSync,
+                    EyeGazeMode = root.EyeGazeMode,
+                    EyelidType = root.EyelidType,
+                };
                 if (root.VisemeDampen != null) definition.VisemeDampen = new Ftdi.VisemeDampen(root.VisemeDampen.Mode, root.VisemeDampen.Amount);
                 definition.BlendShapeSets.AddRange(root.BlendShapeSets.Where((s) => s != null).Select(BuildSet));
                 definition.ParameterBehaviors.AddRange(root.ParameterBehaviors.Where((b) => b != null).Select(BuildBehavior));
@@ -228,6 +240,9 @@ namespace KusakaFactory.Zatools.Ndmf.Core
             [JsonProperty(Required = Required.Always)] public int Version;
             public bool? UseAllTrackingKeys;
             public VisemeDampenDto VisemeDampen;
+            public LipSyncStyle? LipSync;
+            public EyeGazeMode? EyeGazeMode;
+            public EyelidType? EyelidType;
             public List<SetDto> BlendShapeSets = new List<SetDto>();
             public List<BehaviorDto> ParameterBehaviors = new List<BehaviorDto>();
         }
