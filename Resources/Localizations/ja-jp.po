@@ -716,6 +716,15 @@ msgstr "UseAllTrackingKeys が {0} と異なっています"
 msgid "ftdi.diagnostic.viseme-dampen-conflict"
 msgstr "VisemeDampen が {0} と異なっています"
 
+msgid "ftdi.diagnostic.lip-sync-conflict"
+msgstr "LipSync が {0} と異なっています"
+
+msgid "ftdi.diagnostic.eye-gaze-mode-conflict"
+msgstr "EyeGazeMode が {0} と異なっています"
+
+msgid "ftdi.diagnostic.eyelid-type-conflict"
+msgstr "EyelidType が {0} と異なっています"
+
 msgid "ftdi.diagnostic.unknown-blend-shape-set"
 msgstr "BlendShapeSet \"{0}\" が見つかりません"
 

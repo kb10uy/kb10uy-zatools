@@ -3,12 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using VRC.SDK3.Avatars.Components;
 using KusakaFactory.Zatools.Ndmf.Core;
 using UnityObject = UnityEngine.Object;
 using FaceTrackingKey = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.FaceTrackingKey;
 using TargetMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorTargetMode;
 using CombineMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.ParameterBehaviorCombineMode;
 using VisemeDampenMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.VisemeDampenMode;
+using LipSyncStyle = VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle;
+using EyelidType = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.EyelidType;
+using EyeGazeMode = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.CustomEyeLookSettings.EyeGazeMode;
 using SdkBlendShapeSet = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.FaceTrackingBlendshapesSet;
 using SdkParameterBehavior = VRC.SDK3.Avatars.Components.VRCAvatarDescriptor.FaceTrackingParameterBehavior;
 
@@ -73,6 +77,9 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
                 'Version': 1,
                 'UseAllTrackingKeys': true,
                 'VisemeDampen': { 'Mode': 'DampenVisemes', 'Amount': 0.5 },
+                'LipSync': 'VisemeBlendShapeFaceTracking',
+                'EyeGazeMode': 'Both',
+                'EyelidType': 'FaceTracking',
                 'BlendShapeSets': [
                     {
                         'Name': 'Eyebrows',
@@ -101,6 +108,9 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
 
             Assert.That(definition.UseAllTrackingKeys, Is.True);
             Assert.That(definition.VisemeDampen, Is.EqualTo(new Ftdi.VisemeDampen(VisemeDampenMode.DampenVisemes, 0.5f)));
+            Assert.That(definition.LipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShapeFaceTracking));
+            Assert.That(definition.EyeGazeMode, Is.EqualTo(EyeGazeMode.Both));
+            Assert.That(definition.EyelidType, Is.EqualTo(EyelidType.FaceTracking));
 
             var set = definition.BlendShapeSets.Single();
             Assert.That(set.Name, Is.EqualTo("Eyebrows"));
@@ -160,6 +170,9 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
                 "{ 'Version': 1, 'ParameterBehaviors': [{ 'Operation': 'ForwardToAnimator', 'Target': 'P', 'Expression': { 'Type': 'Max', 'TrackingKeys': [null] } }] }",
                 "{ 'Version': 99999999999999999999 }",
                 "{ 'Version': 1.5 }",
+                "{ 'Version': 1, 'LipSync': 'FaceTracking' }",
+                "{ 'Version': 1, 'EyeGazeMode': 2 }",
+                "{ 'Version': 1, 'EyelidType': true }",
             };
 
             foreach (var text in invalid)
@@ -187,11 +200,17 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
                 '$schema': 'schema.json',
                 'Version': 1,
                 'VisemeDampen': null,
+                'LipSync': null,
+                'EyeGazeMode': null,
+                'EyelidType': null,
                 'BlendShapeSets': [null, { 'Name': 'S', 'Visemes': null }],
                 'ParameterBehaviors': null
             }");
 
             Assert.That(definition.VisemeDampen, Is.Null);
+            Assert.That(definition.LipSync, Is.Null);
+            Assert.That(definition.EyeGazeMode, Is.Null);
+            Assert.That(definition.EyelidType, Is.Null);
             Assert.That(definition.BlendShapeSets.Single().Name, Is.EqualTo("S"));
             Assert.That(definition.ParameterBehaviors, Is.Empty);
         }
@@ -271,6 +290,76 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
 
             var voice = ParseValid("{ 'Version': 1, 'VisemeDampen': { 'Mode': 'None', 'Amount': 0 }, 'ParameterBehaviors': [{ 'Operation': 'ForwardToAnimator', 'Target': 'P', 'Expression': { 'Type': 'Max', 'TrackingKeys': ['Voice'] } }] }");
             Assert.That(Codes(Ftdi.CheckDescriptorSettings(voice, false, false, false)), Is.Empty);
+        }
+
+        [Test]
+        public void DefinitionOverridesDescriptorSettingsInWarnings()
+        {
+            var gameObject = new GameObject("FtdiTestsDescriptor");
+            _createdObjects.Add(gameObject);
+            var descriptor = gameObject.AddComponent<VRCAvatarDescriptor>();
+            descriptor.enableEyeLook = true;
+            descriptor.lipSync = LipSyncStyle.VisemeBlendShape;
+            var eyeLook = descriptor.customEyeLookSettings;
+            eyeLook.eyeGazeMode = EyeGazeMode.BoneRotation;
+            eyeLook.eyelidType = EyelidType.Blendshapes;
+            descriptor.customEyeLookSettings = eyeLook;
+
+            const string mappings = "'BlendShapeSets': [{ 'Name': 'S', 'TrackingKeys': { 'EyeLookUpLeft': 'a', 'EyeClosedRight': 'b' }, 'Visemes': { 'aa': 'c' } }]";
+            var plain = ParseValid("{ 'Version': 1, " + mappings + " }");
+            var overriding = ParseValid("{ 'Version': 1, 'LipSync': 'VisemeBlendShapeFaceTracking', 'EyeGazeMode': 'FaceTracking', 'EyelidType': 'FaceTracking', " + mappings + " }");
+            var disabling = ParseValid("{ 'Version': 1, 'LipSync': 'VisemeParameterOnly', 'EyeGazeMode': 'BoneRotation', 'EyelidType': 'Bones', " + mappings + " }");
+
+            var all = new[]
+            {
+                FtdiDiagnosticCode.InactiveGazeMappings,
+                FtdiDiagnosticCode.InactiveBlinkMappings,
+                FtdiDiagnosticCode.InactiveVisemes,
+            };
+            Assert.That(Codes(Ftdi.CheckDescriptorSettings(descriptor, plain)), Is.EqualTo(all));
+            Assert.That(Codes(Ftdi.CheckDescriptorSettings(descriptor, overriding)), Is.Empty);
+
+            descriptor.lipSync = LipSyncStyle.VisemeBlendShapeFaceTracking;
+            eyeLook.eyeGazeMode = EyeGazeMode.Both;
+            eyeLook.eyelidType = EyelidType.FaceTracking;
+            descriptor.customEyeLookSettings = eyeLook;
+            Assert.That(Codes(Ftdi.CheckDescriptorSettings(descriptor, plain)), Is.Empty);
+            Assert.That(Codes(Ftdi.CheckDescriptorSettings(descriptor, disabling)), Is.EqualTo(all));
+        }
+
+        [Test]
+        public void AppliesGlobalSettingsToDescriptor()
+        {
+            var gameObject = new GameObject("FtdiTestsDescriptor");
+            _createdObjects.Add(gameObject);
+            var descriptor = gameObject.AddComponent<VRCAvatarDescriptor>();
+            descriptor.lipSync = LipSyncStyle.VisemeBlendShape;
+            descriptor.visemeDampenMode = VisemeDampenMode.DampenTracking;
+            descriptor.visemeDampenAmount = 0.25f;
+            var eyeLook = descriptor.customEyeLookSettings;
+            eyeLook.eyeGazeMode = EyeGazeMode.BoneRotation;
+            eyeLook.eyelidType = EyelidType.Blendshapes;
+            descriptor.customEyeLookSettings = eyeLook;
+
+            Ftdi.Apply(descriptor, Merge(out var unspecified, Source("{ 'Version': 1 }")));
+            Assert.That(Codes(unspecified), Is.Empty);
+            Assert.That(descriptor.enableFaceTracking, Is.True);
+            Assert.That(descriptor.lipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShape));
+            Assert.That(descriptor.visemeDampenMode, Is.EqualTo(VisemeDampenMode.DampenTracking));
+            Assert.That(descriptor.visemeDampenAmount, Is.EqualTo(0.25f));
+            Assert.That(descriptor.customEyeLookSettings.eyeGazeMode, Is.EqualTo(EyeGazeMode.BoneRotation));
+            Assert.That(descriptor.customEyeLookSettings.eyelidType, Is.EqualTo(EyelidType.Blendshapes));
+
+            Ftdi.Apply(descriptor, Merge(
+                out var specified,
+                Source("{ 'Version': 1, 'LipSync': 'VisemeBlendShapeFaceTracking', 'EyelidType': 'FaceTracking' }"),
+                Source("{ 'Version': 1, 'VisemeDampen': { 'Mode': 'DampenVisemes', 'Amount': 0.5 }, 'EyeGazeMode': 'Both' }")));
+            Assert.That(Codes(specified), Is.Empty);
+            Assert.That(descriptor.lipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShapeFaceTracking));
+            Assert.That(descriptor.visemeDampenMode, Is.EqualTo(VisemeDampenMode.DampenVisemes));
+            Assert.That(descriptor.visemeDampenAmount, Is.EqualTo(0.5f));
+            Assert.That(descriptor.customEyeLookSettings.eyeGazeMode, Is.EqualTo(EyeGazeMode.Both));
+            Assert.That(descriptor.customEyeLookSettings.eyelidType, Is.EqualTo(EyelidType.FaceTracking));
         }
 
         [Test]
@@ -396,12 +485,32 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
         {
             var configuration = Merge(
                 out var diagnostics,
-                Source("{ 'Version': 1, 'UseAllTrackingKeys': true, 'VisemeDampen': { 'Mode': 'DampenTracking', 'Amount': 0.5 } }"),
+                Source("{ 'Version': 1, 'UseAllTrackingKeys': true, 'VisemeDampen': { 'Mode': 'DampenTracking', 'Amount': 0.5 }, 'LipSync': 'VisemeBlendShapeFaceTracking', 'EyeGazeMode': 'Both', 'EyelidType': 'FaceTracking' }"),
                 Source("{ 'Version': 1 }"),
-                Source("{ 'Version': 1, 'UseAllTrackingKeys': false, 'VisemeDampen': { 'Mode': 'DampenTracking', 'Amount': 0.25 } }"));
+                Source("{ 'Version': 1, 'UseAllTrackingKeys': false, 'VisemeDampen': { 'Mode': 'DampenTracking', 'Amount': 0.25 }, 'LipSync': 'VisemeParameterOnly', 'EyeGazeMode': 'FaceTracking', 'EyelidType': 'None' }"));
 
-            Assert.That(Codes(diagnostics), Is.EqualTo(new[] { FtdiDiagnosticCode.UseAllTrackingKeysConflict, FtdiDiagnosticCode.VisemeDampenConflict }));
+            Assert.That(Codes(diagnostics), Is.EqualTo(new[]
+            {
+                FtdiDiagnosticCode.UseAllTrackingKeysConflict,
+                FtdiDiagnosticCode.VisemeDampenConflict,
+                FtdiDiagnosticCode.LipSyncConflict,
+                FtdiDiagnosticCode.EyeGazeModeConflict,
+                FtdiDiagnosticCode.EyelidTypeConflict,
+            }));
             Assert.That(configuration.UseAllTrackingKeys, Is.True);
+            Assert.That(configuration.LipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShapeFaceTracking));
+            Assert.That(configuration.EyeGazeMode, Is.EqualTo(EyeGazeMode.Both));
+            Assert.That(configuration.EyelidType, Is.EqualTo(EyelidType.FaceTracking));
+        }
+
+        [Test]
+        public void AgreeingGlobalSettingsDoNotConflict()
+        {
+            const string settings = "{ 'Version': 1, 'VisemeDampen': { 'Mode': 'DampenTracking', 'Amount': 0.5 }, 'LipSync': 'VisemeBlendShapeFaceTracking', 'EyeGazeMode': 'Both', 'EyelidType': 'FaceTracking' }";
+            var configuration = Merge(out var diagnostics, Source(settings), Source(settings));
+
+            Assert.That(Codes(diagnostics), Is.Empty);
+            Assert.That(configuration.LipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShapeFaceTracking));
         }
 
         [Test]
@@ -484,6 +593,27 @@ namespace KusakaFactory.Zatools.Tests.Ndmf.Core
             Assert.That(Codes(diagnostics), Is.Empty);
             Assert.That(configuration.UseAllTrackingKeys, Is.True);
             Assert.That(configuration.VisemeDampen, Is.Null);
+            Assert.That(configuration.LipSync, Is.Null);
+            Assert.That(configuration.EyeGazeMode, Is.Null);
+            Assert.That(configuration.EyelidType, Is.Null);
+        }
+
+        [Test]
+        public void WrittenGlobalSettingsRoundTrip()
+        {
+            var written = FtdiJson.Write(new Ftdi.Definition
+            {
+                LipSync = LipSyncStyle.VisemeBlendShapeFaceTracking,
+                EyeGazeMode = EyeGazeMode.FaceTracking,
+                EyelidType = EyelidType.FaceTracking,
+            });
+
+            var diagnostics = new List<FtdiDiagnostic>();
+            var definition = FtdiJson.Parse(written, diagnostics);
+            Assert.That(Codes(diagnostics), Is.Empty);
+            Assert.That(definition.LipSync, Is.EqualTo(LipSyncStyle.VisemeBlendShapeFaceTracking));
+            Assert.That(definition.EyeGazeMode, Is.EqualTo(EyeGazeMode.FaceTracking));
+            Assert.That(definition.EyelidType, Is.EqualTo(EyelidType.FaceTracking));
         }
 
         [Test]
