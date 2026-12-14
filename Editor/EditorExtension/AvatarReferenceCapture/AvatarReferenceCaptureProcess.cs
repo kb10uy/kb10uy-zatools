@@ -176,7 +176,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 }
 
                 var path = Path.Combine(result.OutputDirectory, ResolveFileName(settings, avatar, timestamp, definition.Suffix));
-                File.WriteAllBytes(path, stage.Render(FitFrame(points, definition, height, settings.FitToBounds)));
+                File.WriteAllBytes(path, stage.Render(FitFrame(points, geometry.Body, definition, height, settings.FitToBounds)));
                 result.SavedPaths.Add(path);
             }
 
@@ -264,15 +264,29 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             return mask;
         }
 
-        private static Frame FitFrame(List<Vector3> points, ViewDefinition definition, int height, bool fitToBounds)
+        private static Frame FitFrame(List<Vector3> points, List<Vector3> depthPoints, ViewDefinition definition, int height, bool fitToBounds)
         {
             var rotation = Quaternion.LookRotation(definition.Direction, definition.Up);
             return definition.Perspective
-                ? FitPerspectiveFrame(points, rotation, definition.Face ? FacePerspectiveFieldOfView : PerspectiveFieldOfView, height)
-                : FitOrthographicFrame(points, rotation, height, !fitToBounds);
+                ? FitPerspectiveFrame(points, depthPoints, rotation, definition.Face ? FacePerspectiveFieldOfView : PerspectiveFieldOfView, height)
+                : FitOrthographicFrame(points, depthPoints, rotation, height, !fitToBounds);
         }
 
-        private static Frame FitOrthographicFrame(List<Vector3> points, Quaternion rotation, int height, bool centerOnOrigin)
+        private static (float Near, float Far) MeasureDepth(List<Vector3> points, Quaternion rotation)
+        {
+            var forward = rotation * Vector3.forward;
+            var near = float.PositiveInfinity;
+            var far = float.NegativeInfinity;
+            foreach (var point in points)
+            {
+                var depth = Vector3.Dot(forward, point);
+                near = Mathf.Min(near, depth);
+                far = Mathf.Max(far, depth);
+            }
+            return (near, far);
+        }
+
+        private static Frame FitOrthographicFrame(List<Vector3> points, List<Vector3> depthPoints, Quaternion rotation, int height, bool centerOnOrigin)
         {
             var min = Vector3.positiveInfinity;
             var max = Vector3.negativeInfinity;
@@ -291,10 +305,9 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
 
             var toView = Matrix4x4.Rotate(Quaternion.Inverse(rotation));
             var viewCenter = toView.MultiplyVector(boxCenter);
-            var viewExtents = new Vector3(
+            var viewExtents = new Vector2(
                 Mathf.Abs(toView.m00) * boxExtents.x + Mathf.Abs(toView.m01) * boxExtents.y + Mathf.Abs(toView.m02) * boxExtents.z,
-                Mathf.Abs(toView.m10) * boxExtents.x + Mathf.Abs(toView.m11) * boxExtents.y + Mathf.Abs(toView.m12) * boxExtents.z,
-                Mathf.Abs(toView.m20) * boxExtents.x + Mathf.Abs(toView.m21) * boxExtents.y + Mathf.Abs(toView.m22) * boxExtents.z
+                Mathf.Abs(toView.m10) * boxExtents.x + Mathf.Abs(toView.m11) * boxExtents.y + Mathf.Abs(toView.m12) * boxExtents.z
             );
 
             var pixelsPerUnit = FitPixelDensity(height, boxExtents, SystemInfo.maxTextureSize);
@@ -302,17 +315,18 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             var frameHeight = Mathf.Abs((rotation * Vector3.up).y) > 0.99f
                 ? Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(boxExtents.y * 2, 0.0001f) * pixelsPerUnit), 1, height)
                 : EvenPixels(viewExtents.y * pixelsPerUnit);
-            var depthPadding = Mathf.Max(viewExtents.z * 0.1f, 0.01f);
+            var (nearDepth, farDepth) = MeasureDepth(depthPoints, rotation);
+            var depthPadding = Mathf.Max((farDepth - nearDepth) * 0.05f, 0.01f);
 
             return new Frame
             {
-                Position = rotation * new Vector3(viewCenter.x, viewCenter.y, viewCenter.z - viewExtents.z - depthPadding),
+                Position = rotation * new Vector3(viewCenter.x, viewCenter.y, nearDepth - depthPadding),
                 Rotation = rotation,
                 Orthographic = true,
                 OrthographicSize = frameHeight / pixelsPerUnit * 0.5f,
                 FieldOfView = PerspectiveFieldOfView,
                 Near = depthPadding * 0.5f,
-                Far = viewExtents.z * 2.0f + depthPadding * 2.0f,
+                Far = farDepth - nearDepth + depthPadding * 2.0f,
                 Width = width,
                 Height = frameHeight,
             };
@@ -331,7 +345,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             return Mathf.Clamp(Mathf.CeilToInt(halfPixels - 0.001f), 1, SystemInfo.maxTextureSize / 2) * 2;
         }
 
-        private static Frame FitPerspectiveFrame(List<Vector3> points, Quaternion rotation, float fieldOfView, int height)
+        private static Frame FitPerspectiveFrame(List<Vector3> points, List<Vector3> depthPoints, Quaternion rotation, float fieldOfView, int height)
         {
             var toView = Quaternion.Inverse(rotation);
             var viewPoints = points.Select((p) => toView * p).ToArray();
@@ -350,7 +364,8 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             var frameHeight = Mathf.Max(size.y + margin * 2.0f, 0.0001f);
             var frameWidth = Mathf.Max(size.x + margin * 2.0f, 0.0001f);
             var width = Mathf.Clamp(Mathf.CeilToInt(height * frameWidth / frameHeight), 1, SystemInfo.maxTextureSize);
-            var depthPadding = Mathf.Max(size.z * 0.05f, 0.01f);
+            var (nearDepth, farDepth) = MeasureDepth(depthPoints, rotation);
+            var depthPadding = Mathf.Max((farDepth - nearDepth) * 0.05f, 0.01f);
 
             var tangent = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
             var usableTangentY = Mathf.Max(tangent * size.y / frameHeight, 0.0001f);
@@ -372,8 +387,8 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 Orthographic = false,
                 OrthographicSize = frameHeight * 0.5f,
                 FieldOfView = fieldOfView,
-                Near = Mathf.Max((min.z - cameraDepth) * 0.5f, 0.001f),
-                Far = max.z - cameraDepth + depthPadding,
+                Near = Mathf.Max((nearDepth - cameraDepth) * 0.5f, 0.01f),
+                Far = farDepth - cameraDepth + depthPadding,
                 Width = width,
                 Height = height,
             };
