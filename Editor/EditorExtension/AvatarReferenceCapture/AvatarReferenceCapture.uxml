@@ -2,26 +2,41 @@
     <ui:VisualElement style="flex-grow: 1;">
         <uie:ObjectField label="arc.avatar" name="FieldAvatar" type="UnityEngine.GameObject, UnityEngine.CoreModule" binding-path="TargetAvatar" class="ndmf-tr" />
         <ui:Label tabindex="-1" text="arc.views" parse-escape-sequences="true" display-tooltip-when-elided="true" class="ndmf-tr" style="margin-left: 4px; margin-top: 8px; -unity-font-style: bold;" />
-        <ui:Toggle label="arc.view.front" name="FieldViewFront" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.back" name="FieldViewBack" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.left" name="FieldViewLeft" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.right" name="FieldViewRight" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.top" name="FieldViewTop" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.bottom" name="FieldViewBottom" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.diagonal-front" name="FieldViewDiagonalFront" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.diagonal-back" name="FieldViewDiagonalBack" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.face-front" name="FieldViewFaceFront" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.face-side" name="FieldViewFaceSide" class="ndmf-tr" />
-        <ui:Toggle label="arc.view.face-diagonal" name="FieldViewFaceDiagonal" class="ndmf-tr" />
+        <ui:VisualElement name="ViewGrid" style="margin-left: 2px; margin-right: 2px;">
+            <ui:VisualElement style="flex-direction: row;">
+                <ui:Button text="arc.view.front" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewFront" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.back" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewBack" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.diagonal-front" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewDiagonalFront" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row;">
+                <ui:Button text="arc.view.left" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewLeft" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.right" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewRight" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.diagonal-back" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewDiagonalBack" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row;">
+                <ui:Button text="arc.view.top" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewTop" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.bottom" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewBottom" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:VisualElement style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-direction: row;">
+                <ui:Button text="arc.view.face-front" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewFaceFront" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.face-side" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewFaceSide" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+                <ui:Button text="arc.view.face-diagonal" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonViewFaceDiagonal" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 1px; margin-right: 1px; margin-top: 1px; margin-bottom: 1px; padding-left: 2px; padding-right: 2px; border-left-width: 1px; border-right-width: 1px; overflow: hidden;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Label tabindex="-1" text="arc.output" parse-escape-sequences="true" display-tooltip-when-elided="true" class="ndmf-tr" style="margin-left: 4px; margin-top: 8px; -unity-font-style: bold;" />
-        <ui:IntegerField label="arc.height" name="FieldHeight" binding-path="Settings.Height" is-delayed="true" class="ndmf-tr" />
-        <ui:Toggle label="arc.fit-to-bounds" name="FieldFitToBounds" binding-path="Settings.FitToBounds" class="ndmf-tr" />
-        <ui:Toggle label="arc.transparent" name="FieldTransparent" binding-path="Settings.TransparentBackground" class="ndmf-tr" />
-        <uie:ColorField label="arc.background-color" name="FieldBackgroundColor" show-alpha="false" class="ndmf-tr" />
+        <ui:VisualElement style="flex-direction: row;">
+            <ui:IntegerField label="arc.height" name="FieldHeight" binding-path="Settings.Height" is-delayed="true" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0;" />
+            <ui:Toggle text="arc.fit-to-bounds" name="FieldFitToBounds" binding-path="Settings.FitToBounds" class="ndmf-tr" style="flex-shrink: 0; min-width: 110px; margin-left: 8px; align-self: center;" />
+        </ui:VisualElement>
+        <ui:VisualElement style="flex-direction: row;">
+            <uie:ColorField label="arc.background-color" name="FieldBackgroundColor" show-alpha="false" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0;" />
+            <ui:Toggle text="arc.transparent" name="FieldTransparent" binding-path="Settings.TransparentBackground" class="ndmf-tr" style="flex-shrink: 0; min-width: 110px; margin-left: 8px; align-self: center;" />
+        </ui:VisualElement>
         <ui:Toggle label="arc.headlight" name="FieldHeadlight" binding-path="Settings.UseHeadlight" class="ndmf-tr" />
         <ui:VisualElement style="flex-grow: 0; flex-direction: row;">
-            <ui:TextField picking-mode="Ignore" label="arc.save-path" name="FieldSaveDirectory" binding-path="Settings.SaveDirectory" class="ndmf-tr" style="flex-grow: 1;" />
-            <ui:Button text="arc.open" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonOpenSaveDirectory" class="ndmf-tr" style="flex-grow: 0;" />
+            <ui:TextField picking-mode="Ignore" label="arc.save-path" name="FieldSaveDirectory" binding-path="Settings.SaveDirectory" class="ndmf-tr" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0;" />
+            <ui:Button text="arc.open" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonOpenSaveDirectory" class="ndmf-tr" style="flex-grow: 0; padding-top: 0; padding-bottom: 0;" />
         </ui:VisualElement>
         <ui:TextField label="arc.subfolder" name="FieldSubfolder" binding-path="Settings.Subfolder" class="ndmf-tr" />
         <ui:TextField label="arc.file-name" name="FieldFileName" binding-path="Settings.FileName" class="ndmf-tr" />

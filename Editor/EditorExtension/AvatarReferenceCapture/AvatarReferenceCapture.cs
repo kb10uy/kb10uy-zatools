@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
         [SerializeField]
         private AvatarReferenceCaptureSettings Settings = new AvatarReferenceCaptureSettings();
 
+        private readonly Dictionary<AvatarReferenceView, Button> _viewButtons = new Dictionary<AvatarReferenceView, Button>();
         private SerializedObject _serializedObject;
         private IntegerField _fieldHeight;
         private ColorField _fieldBackgroundColor;
@@ -55,12 +57,13 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             rootVisualElement.Bind(_serializedObject);
             ZatoolsLocalization.UILocalizer.ApplyLocalizationFor(rootVisualElement);
 
+            _viewButtons.Clear();
             foreach (AvatarReferenceView view in Enum.GetValues(typeof(AvatarReferenceView)))
             {
                 if (view == AvatarReferenceView.None) continue;
-                var toggle = rootVisualElement.Q<Toggle>($"FieldView{view}");
-                toggle.SetValueWithoutNotify((Settings.Views & view) != 0);
-                toggle.RegisterValueChangedCallback((e) => SetViewEnabled(view, e.newValue));
+                var button = rootVisualElement.Q<Button>($"ButtonView{view}");
+                button.clicked += () => ToggleView(view);
+                _viewButtons.Add(view, button);
             }
 
             _fieldHeight = rootVisualElement.Q<IntegerField>("FieldHeight");
@@ -106,13 +109,13 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             _serializedObject?.Update();
         }
 
-        private void SetViewEnabled(AvatarReferenceView view, bool enabled)
+        private void ToggleView(AvatarReferenceView view)
         {
             _serializedObject.Update();
             var property = _serializedObject.FindProperty("Settings.Views");
-            var views = (AvatarReferenceView)property.enumValueFlag;
-            property.enumValueFlag = (int)(enabled ? views | view : views & ~view);
+            property.enumValueFlag = (int)((AvatarReferenceView)property.enumValueFlag ^ view);
             _serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            UpdateState();
         }
 
         private void SetBackgroundColor(Color color)
@@ -131,6 +134,11 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
 
         private void UpdateState()
         {
+            var checkedColor = EditorGUIUtility.isProSkin ? new Color32(0x46, 0x60, 0x7C, 0xFF) : new Color32(0x96, 0xC3, 0xFB, 0xFF);
+            foreach (var (view, button) in _viewButtons)
+            {
+                button.style.backgroundColor = (Settings.Views & view) != 0 ? new StyleColor(checkedColor) : new StyleColor(StyleKeyword.Null);
+            }
             _fieldBackgroundColor.SetEnabled(!Settings.TransparentBackground);
             _labelOutputPath.text = string.IsNullOrWhiteSpace(Settings.SaveDirectory) ? "" : ResolveOutputPathPreview();
             _buttonCapture.SetEnabled(
@@ -138,7 +146,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 Settings.Views != AvatarReferenceView.None &&
                 !string.IsNullOrWhiteSpace(Settings.SaveDirectory)
             );
-            _buttonReveal.SetEnabled(_lastSavedPath != null);
+            _buttonReveal.SetEnabled(!string.IsNullOrEmpty(_lastSavedPath));
         }
 
         private string ResolveOutputPathPreview()

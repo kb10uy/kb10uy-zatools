@@ -668,13 +668,13 @@ msgid "arc.height:tooltip"
 msgstr "Height of every image except the top and bottom views, which use the same scale as the front view. The width follows the size of the avatar."
 
 msgid "arc.fit-to-bounds"
-msgstr "Trim margins to the avatar"
+msgstr "Trim margins"
 
 msgid "arc.fit-to-bounds:tooltip"
 msgstr "When enabled, orthographic views are centered on the extent of the avatar instead of its origin axes. The scale stays the same."
 
 msgid "arc.transparent"
-msgstr "Transparent background"
+msgstr "Transparent"
 
 msgid "arc.transparent:tooltip"
 msgstr "The alpha values written by the shaders are saved as they are."

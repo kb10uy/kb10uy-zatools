@@ -670,13 +670,13 @@ msgid "arc.height:tooltip"
 msgstr "上面・下面以外の画像の高さです。上面・下面は正面と同じ縮尺で撮影します。幅はアバターの大きさに合わせて決まります。"
 
 msgid "arc.fit-to-bounds"
-msgstr "余白をアバターに合わせて詰める"
+msgstr "余白を詰める"
 
 msgid "arc.fit-to-bounds:tooltip"
 msgstr "オンにすると、正投影のビューは原点の軸ではなくアバターの範囲の中央を画像の中央にして撮影します。縮尺は変わりません。"
 
 msgid "arc.transparent"
-msgstr "背景を透過する"
+msgstr "透過する"
 
 msgid "arc.transparent:tooltip"
 msgstr "シェーダーが出力したアルファ値をそのまま保存します。"
