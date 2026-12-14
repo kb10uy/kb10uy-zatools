@@ -73,7 +73,6 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
         private const float FaceDiagonalYaw = 20.0f;
         private const float FaceDiagonalPitch = -8.0f;
         private const float HeadWeightThreshold = 0.5f;
-        private const float NecklessChinRatio = 0.25f;
         private const long FullQualityPixelCount = 4096L * 4096L;
 
         private static readonly ViewDefinition[] ViewDefinitions = new[]
@@ -197,10 +196,10 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             var animator = avatar.GetComponent<Animator>();
             var isHumanoid = animator != null && animator.isHuman;
             var head = isHumanoid ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
-            var neck = isHumanoid ? animator.GetBoneTransform(HumanBodyBones.Neck) : null;
+            var chest = isHumanoid ? animator.GetBoneTransform(HumanBodyBones.Chest) : null;
+            var headLowerHeight = chest != null ? worldToAvatar.MultiplyPoint3x4(chest.position).y : float.NegativeInfinity;
 
             var geometry = new Geometry();
-            var headCandidates = new List<Vector3>();
             var vertices = new List<Vector3>();
             var bakedMesh = new Mesh();
             try
@@ -229,7 +228,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                     {
                         var point = toAvatar.MultiplyPoint3x4(vertices[i]);
                         geometry.Body.Add(point);
-                        if (headMask != null ? headMask[i] : belongsToHead) headCandidates.Add(point);
+                        if ((headMask != null ? headMask[i] : belongsToHead) && point.y >= headLowerHeight) geometry.Head.Add(point);
                     }
                 }
             }
@@ -237,15 +236,6 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             {
                 Object.DestroyImmediate(bakedMesh);
             }
-
-            if (headCandidates.Count == 0) return geometry;
-
-            var headHeight = worldToAvatar.MultiplyPoint3x4(head.position).y;
-            var topHeight = headCandidates.Max((p) => p.y);
-            var lowerHeight = neck != null
-                ? worldToAvatar.MultiplyPoint3x4(neck.position).y
-                : headHeight - (topHeight - headHeight) * NecklessChinRatio;
-            geometry.Head.AddRange(headCandidates.Where((p) => p.y >= lowerHeight));
 
             return geometry;
         }
