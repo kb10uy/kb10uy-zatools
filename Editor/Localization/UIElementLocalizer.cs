@@ -45,16 +45,23 @@ namespace KusakaFactory.Zatools.Localization
             Func<VisualElement, Action> operation = null;
             // DropdownField とかは label と text 両方あるけど前者しか Set できない
             PropertyInfo labelProperty = elementType.GetProperty("label") ?? elementType.GetProperty("text");
+            PropertyInfo toggleTextProperty = typeof(Toggle).IsAssignableFrom(elementType) ? elementType.GetProperty("text") : null;
             if (labelProperty != null)
             {
                 operation = (element) =>
                 {
-                    var key = labelProperty.GetValue(element) as string;
+                    var targetProperty = labelProperty;
+                    var key = targetProperty.GetValue(element) as string;
+                    if (string.IsNullOrEmpty(key) && toggleTextProperty != null)
+                    {
+                        targetProperty = toggleTextProperty;
+                        key = targetProperty.GetValue(element) as string;
+                    }
                     return key != null ? () =>
                     {
                         var localizedLabel = _ndmfLocalizer.GetLocalizedString(key);
                         var localizedTooltip = _ndmfLocalizer.TryGetLocalizedString($"{key}:tooltip", out var tooltipText) ? tooltipText : null;
-                        labelProperty.SetValue(element, localizedLabel);
+                        targetProperty.SetValue(element, localizedLabel);
                         element.tooltip = localizedTooltip;
                     }
                     : () => { };

@@ -604,6 +604,102 @@ msgstr "key(s)"
 msgid "mbsi.keys-header"
 msgstr "Key(s) to be added"
 
+msgid "arc.avatar"
+msgstr "Avatar"
+
+msgid "arc.views"
+msgstr "Views to capture"
+
+msgid "arc.view.front"
+msgstr "Front"
+
+msgid "arc.view.back"
+msgstr "Back"
+
+msgid "arc.view.left"
+msgstr "Left side"
+
+msgid "arc.view.right"
+msgstr "Right side"
+
+msgid "arc.view.top"
+msgstr "Top"
+
+msgid "arc.view.bottom"
+msgstr "Bottom"
+
+msgid "arc.view.diagonal-front"
+msgstr "Diagonal front (perspective)"
+
+msgid "arc.view.diagonal-back"
+msgstr "Diagonal back (perspective)"
+
+msgid "arc.view.face-front"
+msgstr "Face front"
+
+msgid "arc.view.face-side"
+msgstr "Face side"
+
+msgid "arc.view.face-diagonal"
+msgstr "Face diagonal (perspective)"
+
+msgid "arc.output"
+msgstr "Output"
+
+msgid "arc.height"
+msgstr "Image height (px)"
+
+msgid "arc.fit-to-bounds"
+msgstr "Trim margins"
+
+msgid "arc.transparent"
+msgstr "Transparent"
+
+msgid "arc.background-color"
+msgstr "Background color"
+
+msgid "arc.headlight"
+msgstr "Light from the camera"
+
+msgid "arc.save-path"
+msgstr "Save to"
+
+msgid "arc.subfolder"
+msgstr "Subfolder"
+
+msgid "arc.subfolder:tooltip"
+msgstr "Available placeholders: {avatar}, {scene}, {date}, {time}"
+
+msgid "arc.file-name"
+msgstr "File name"
+
+msgid "arc.file-name:tooltip"
+msgstr "Available placeholders: {avatar}, {scene}, {date}, {time}, {view}"
+
+msgid "arc.open"
+msgstr "Open..."
+
+msgid "arc.capture"
+msgstr "Capture"
+
+msgid "arc.reveal"
+msgstr "Show captured images"
+
+msgid "arc.status.saved"
+msgstr "Saved {0} image(s) to {1}"
+
+msgid "arc.status.face-skipped"
+msgstr "Face views were skipped because the head of the avatar could not be determined."
+
+msgid "arc.status.scene-avatar"
+msgstr "Select an avatar instance in a loaded scene."
+
+msgid "arc.status.no-layer"
+msgstr "No unused layer is available for capture. Free up a layer between 8 and 31."
+
+msgid "arc.status.no-renderers"
+msgstr "No visible mesh was found in the avatar."
+
 msgid "zax.diagnostic.invalid-token"
 msgstr "Unrecognized token \"{0}\"."
 

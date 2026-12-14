@@ -606,6 +606,102 @@ msgstr "件"
 msgid "mbsi.keys-header"
 msgstr "追加される BlendShape"
 
+msgid "arc.avatar"
+msgstr "アバター"
+
+msgid "arc.views"
+msgstr "撮影するビュー"
+
+msgid "arc.view.front"
+msgstr "正面"
+
+msgid "arc.view.back"
+msgstr "背面"
+
+msgid "arc.view.left"
+msgstr "左側面"
+
+msgid "arc.view.right"
+msgstr "右側面"
+
+msgid "arc.view.top"
+msgstr "上面"
+
+msgid "arc.view.bottom"
+msgstr "下面"
+
+msgid "arc.view.diagonal-front"
+msgstr "斜め前 (透視投影)"
+
+msgid "arc.view.diagonal-back"
+msgstr "斜め後ろ (透視投影)"
+
+msgid "arc.view.face-front"
+msgstr "顔 正面"
+
+msgid "arc.view.face-side"
+msgstr "顔 側面"
+
+msgid "arc.view.face-diagonal"
+msgstr "顔 斜め前 (透視投影)"
+
+msgid "arc.output"
+msgstr "出力"
+
+msgid "arc.height"
+msgstr "画像の高さ (px)"
+
+msgid "arc.fit-to-bounds"
+msgstr "余白を詰める"
+
+msgid "arc.transparent"
+msgstr "透過する"
+
+msgid "arc.background-color"
+msgstr "背景色"
+
+msgid "arc.headlight"
+msgstr "カメラ方向からのライト"
+
+msgid "arc.save-path"
+msgstr "保存先"
+
+msgid "arc.subfolder"
+msgstr "サブフォルダー"
+
+msgid "arc.subfolder:tooltip"
+msgstr "使用可能な要素: {avatar}, {scene}, {date}, {time}"
+
+msgid "arc.file-name"
+msgstr "ファイル名"
+
+msgid "arc.file-name:tooltip"
+msgstr "使用可能な要素: {avatar}, {scene}, {date}, {time}, {view}"
+
+msgid "arc.open"
+msgstr "開く..."
+
+msgid "arc.capture"
+msgstr "撮影"
+
+msgid "arc.reveal"
+msgstr "撮影した画像を表示"
+
+msgid "arc.status.saved"
+msgstr "{0} 枚の画像を {1} に保存しました"
+
+msgid "arc.status.face-skipped"
+msgstr "アバターの頭部を特定できなかったため、顔のビューは撮影しませんでした。"
+
+msgid "arc.status.scene-avatar"
+msgstr "シーン上のアバターを選択してください。"
+
+msgid "arc.status.no-layer"
+msgstr "撮影用の空きレイヤーがありません。レイヤー 8～31 のいずれかを空けてください。"
+
+msgid "arc.status.no-renderers"
+msgstr "アバターに表示中のメッシュがありません。"
+
 msgid "zax.diagnostic.invalid-token"
 msgstr "\"{0}\" は不正なトークンです"
 
