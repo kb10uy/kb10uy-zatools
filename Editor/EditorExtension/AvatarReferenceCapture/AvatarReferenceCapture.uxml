@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
     <ui:VisualElement style="flex-grow: 1;">
         <uie:ObjectField label="arc.avatar" name="FieldAvatar" type="UnityEngine.GameObject, UnityEngine.CoreModule" binding-path="TargetAvatar" class="ndmf-tr" />
+        <ui:HelpBox name="AvatarWarning" text="arc.status.scene-avatar" message-type="Warning" class="ndmf-tr" style="display: none;" />
         <ui:Label tabindex="-1" text="arc.views" parse-escape-sequences="true" display-tooltip-when-elided="true" class="ndmf-tr" style="margin-left: 4px; margin-top: 8px; -unity-font-style: bold;" />
         <ui:VisualElement name="ViewGrid" style="margin-left: 2px; margin-right: 2px;">
             <ui:VisualElement style="flex-direction: row;">

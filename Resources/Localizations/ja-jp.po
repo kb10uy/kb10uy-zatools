@@ -693,6 +693,12 @@ msgstr "{0} 枚の画像を {1} に保存しました"
 msgid "arc.status.face-skipped"
 msgstr "アバターの頭部を特定できなかったため、顔のビューは撮影しませんでした。"
 
+msgid "arc.status.scene-avatar"
+msgstr "シーン上のアバターを選択してください。"
+
+msgid "arc.status.no-layer"
+msgstr "撮影用の空きレイヤーがありません。レイヤー 8～31 のいずれかを空けてください。"
+
 msgid "arc.status.no-renderers"
 msgstr "アバターに表示中のメッシュがありません。"
 

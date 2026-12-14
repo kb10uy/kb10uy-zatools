@@ -141,8 +141,11 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             }
             _fieldBackgroundColor.SetEnabled(!Settings.TransparentBackground);
             _labelOutputPath.text = string.IsNullOrWhiteSpace(Settings.SaveDirectory) ? "" : ResolveOutputPathPreview();
+            var validAvatar = AvatarReferenceCaptureProcess.IsSceneAvatar(TargetAvatar);
+            rootVisualElement.Q<HelpBox>("AvatarWarning").style.display =
+                TargetAvatar != null && !validAvatar ? DisplayStyle.Flex : DisplayStyle.None;
             _buttonCapture.SetEnabled(
-                TargetAvatar != null &&
+                validAvatar &&
                 Settings.Views != AvatarReferenceView.None &&
                 !string.IsNullOrWhiteSpace(Settings.SaveDirectory)
             );

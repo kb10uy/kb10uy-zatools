@@ -691,6 +691,12 @@ msgstr "Saved {0} image(s) to {1}"
 msgid "arc.status.face-skipped"
 msgstr "Face views were skipped because the head of the avatar could not be determined."
 
+msgid "arc.status.scene-avatar"
+msgstr "Select an avatar instance in a loaded scene."
+
+msgid "arc.status.no-layer"
+msgstr "No unused layer is available for capture. Free up a layer between 8 and 31."
+
 msgid "arc.status.no-renderers"
 msgstr "No visible mesh was found in the avatar."
 

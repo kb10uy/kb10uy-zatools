@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEditor;
+using KusakaFactory.Zatools.Localization;
 using Object = UnityEngine.Object;
 
 namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
@@ -142,8 +144,14 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             return string.IsNullOrEmpty(scene.name) ? UntitledSceneName : scene.name;
         }
 
+        internal static bool IsSceneAvatar(GameObject avatar)
+        {
+            return avatar != null && !EditorUtility.IsPersistent(avatar) && avatar.scene.IsValid() && avatar.scene.isLoaded;
+        }
+
         internal static AvatarReferenceCaptureResult Capture(GameObject avatar, AvatarReferenceCaptureSettings settings)
         {
+            if (!IsSceneAvatar(avatar)) throw new ArgumentException(ZatoolsLocalization.FormatLocalized("arc.status.scene-avatar"));
             var renderers = avatar.GetComponentsInChildren<Renderer>(false)
                 .Where((r) => r.enabled && !r.forceRenderingOff)
                 .ToList();
@@ -152,7 +160,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             var result = new AvatarReferenceCaptureResult { OutputDirectory = ResolveOutputDirectory(settings, avatar, timestamp) };
             if (geometry.Body.Count == 0) return result;
 
-            var height = Mathf.Clamp(settings.Height, MinimumHeight, MaximumHeight);
+            var height = Mathf.Clamp(settings.Height, MinimumHeight, Mathf.Min(MaximumHeight, SystemInfo.maxTextureSize));
             var background = ColorUtility.TryParseHtmlString(settings.BackgroundColor, out var parsedColor) ? parsedColor : Color.white;
 
             Directory.CreateDirectory(result.OutputDirectory);
@@ -290,7 +298,6 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             var margin = Mathf.Max(sizeY, Mathf.Max(halfX, halfZ) * 2.0f) * MarginRatio;
             var boxCenter = centerOnOrigin ? new Vector3(0.0f, (min.y + max.y) * 0.5f, 0.0f) : (min + max) * 0.5f;
             var boxExtents = new Vector3(halfX + margin, sizeY * 0.5f + margin, halfZ + margin);
-            var pixelsPerUnit = height / Mathf.Max(boxExtents.y * 2.0f, 0.0001f);
 
             var toView = Matrix4x4.Rotate(Quaternion.Inverse(rotation));
             var viewCenter = toView.MultiplyVector(boxCenter);
@@ -300,8 +307,11 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 Mathf.Abs(toView.m20) * boxExtents.x + Mathf.Abs(toView.m21) * boxExtents.y + Mathf.Abs(toView.m22) * boxExtents.z
             );
 
+            var pixelsPerUnit = FitPixelDensity(height, boxExtents, SystemInfo.maxTextureSize);
             var width = EvenPixels(viewExtents.x * pixelsPerUnit);
-            var frameHeight = Mathf.Abs((rotation * Vector3.up).y) > 0.99f ? height : EvenPixels(viewExtents.y * pixelsPerUnit);
+            var frameHeight = Mathf.Abs((rotation * Vector3.up).y) > 0.99f
+                ? Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(boxExtents.y * 2, 0.0001f) * pixelsPerUnit), 1, height)
+                : EvenPixels(viewExtents.y * pixelsPerUnit);
             var depthPadding = Mathf.Max(viewExtents.z * 0.1f, 0.01f);
 
             return new Frame
@@ -316,6 +326,14 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 Width = width,
                 Height = frameHeight,
             };
+        }
+
+        // Keep the same scale across the six axis-aligned views, including top and bottom.
+        internal static float FitPixelDensity(int height, Vector3 extents, int textureLimit)
+        {
+            var requested = height / Mathf.Max(extents.y * 2, 0.0001f);
+            var largestSide = 2 * Mathf.Max(extents.x, Mathf.Max(extents.y, extents.z));
+            return Mathf.Min(requested, textureLimit / Mathf.Max(largestSide, 0.0001f));
         }
 
         private static int EvenPixels(float halfPixels)
@@ -415,6 +433,20 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             public int Height;
         }
 
+        internal static int FindCaptureLayer(IEnumerable<GameObject> objects)
+        {
+            var used = 0;
+            foreach (var obj in objects)
+            {
+                if (obj.scene.IsValid()) used |= 1 << obj.layer;
+            }
+            for (var layer = 31; layer >= 8; --layer)
+            {
+                if ((used & (1 << layer)) == 0) return layer;
+            }
+            throw new InvalidOperationException(ZatoolsLocalization.FormatLocalized("arc.status.no-layer"));
+        }
+
         private sealed class CaptureStage : IDisposable
         {
             private readonly Transform _avatarRoot;
@@ -429,7 +461,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 _avatarRoot = avatarRoot;
                 _transparent = transparent;
 
-                var layer = FindCaptureLayer();
+                var layer = FindCaptureLayer(Resources.FindObjectsOfTypeAll<GameObject>());
                 foreach (var target in renderers.Select((r) => r.gameObject).Distinct())
                 {
                     _originalLayers.Add((target, target.layer));
@@ -516,15 +548,6 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                     if (light != null) light.enabled = true;
                 }
                 Object.DestroyImmediate(_rig);
-            }
-
-            private static int FindCaptureLayer()
-            {
-                for (var layer = 31; layer >= 8; --layer)
-                {
-                    if (string.IsNullOrEmpty(LayerMask.LayerToName(layer))) return layer;
-                }
-                return 31;
             }
 
             private static void Unpremultiply(Texture2D texture)
