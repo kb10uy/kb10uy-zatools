@@ -692,7 +692,19 @@ msgid "arc.save-path"
 msgstr "Save to"
 
 msgid "arc.save-path:tooltip"
-msgstr "A relative path is resolved from the project folder."
+msgstr "Root folder of captured images. A relative path is resolved from the project folder."
+
+msgid "arc.subfolder"
+msgstr "Subfolder"
+
+msgid "arc.subfolder:tooltip"
+msgstr "Folder created under the root folder. {avatar}, {date} and {time} are replaced with the avatar name, the date (yyyyMMdd) and the time (HHmmss). Use / for nested folders. Leave empty to save directly in the root folder."
+
+msgid "arc.file-name"
+msgstr "File name"
+
+msgid "arc.file-name:tooltip"
+msgstr "File name of each image. {view} is replaced with the view name, and {avatar}, {date} and {time} work as in the subfolder. _{view} is appended when {view} is missing. An existing file with the same name is overwritten."
 
 msgid "arc.open"
 msgstr "Open..."

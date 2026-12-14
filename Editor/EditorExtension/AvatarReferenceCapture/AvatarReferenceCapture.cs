@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -20,6 +21,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
         private IntegerField _fieldHeight;
         private ColorField _fieldBackgroundColor;
         private TextField _fieldSaveDirectory;
+        private Label _labelOutputPath;
         private Button _buttonCapture;
         private Button _buttonReveal;
         private HelpBox _statusBox;
@@ -76,6 +78,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
 
             _fieldSaveDirectory = rootVisualElement.Q<TextField>("FieldSaveDirectory");
             rootVisualElement.Q<Button>("ButtonOpenSaveDirectory").clicked += OpenSaveDirectory;
+            _labelOutputPath = rootVisualElement.Q<Label>("LabelOutputPath");
 
             _buttonCapture = rootVisualElement.Q<Button>("ButtonCapture");
             _buttonCapture.clicked += Capture;
@@ -129,12 +132,23 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
         private void UpdateState()
         {
             _fieldBackgroundColor.SetEnabled(!Settings.TransparentBackground);
+            _labelOutputPath.text = string.IsNullOrWhiteSpace(Settings.SaveDirectory) ? "" : ResolveOutputPathPreview();
             _buttonCapture.SetEnabled(
                 TargetAvatar != null &&
                 Settings.Views != AvatarReferenceView.None &&
                 !string.IsNullOrWhiteSpace(Settings.SaveDirectory)
             );
             _buttonReveal.SetEnabled(_lastSavedPath != null);
+        }
+
+        private string ResolveOutputPathPreview()
+        {
+            var avatarName = TargetAvatar != null ? TargetAvatar.name : null;
+            var timestamp = DateTime.Now;
+            return Path.Combine(
+                AvatarReferenceCaptureProcess.ResolveOutputDirectory(Settings, avatarName, timestamp),
+                AvatarReferenceCaptureProcess.ResolveFileName(Settings, avatarName, timestamp, null)
+            );
         }
 
         private void SaveSettings()

@@ -694,7 +694,19 @@ msgid "arc.save-path"
 msgstr "保存先"
 
 msgid "arc.save-path:tooltip"
-msgstr "相対パスはプロジェクトフォルダーからの相対として扱います。"
+msgstr "撮影した画像を保存するルートフォルダーです。相対パスはプロジェクトフォルダーからの相対として扱います。"
+
+msgid "arc.subfolder"
+msgstr "サブフォルダー"
+
+msgid "arc.subfolder:tooltip"
+msgstr "ルートフォルダーの下に作るフォルダーです。{avatar} はアバター名、{date} は日付 (yyyyMMdd)、{time} は時刻 (HHmmss) に置き換わります。/ で区切ると階層になります。空にするとルートフォルダーに直接保存します。"
+
+msgid "arc.file-name"
+msgstr "ファイル名"
+
+msgid "arc.file-name:tooltip"
+msgstr "各画像のファイル名です。{view} はビュー名に置き換わり、{avatar}、{date}、{time} はサブフォルダーと同じように使えます。{view} がない場合は末尾に _{view} を付けます。同名のファイルがある場合は上書きします。"
 
 msgid "arc.open"
 msgstr "開く..."

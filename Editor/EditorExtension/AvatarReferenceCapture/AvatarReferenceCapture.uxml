@@ -23,6 +23,9 @@
             <ui:TextField picking-mode="Ignore" label="arc.save-path" name="FieldSaveDirectory" binding-path="Settings.SaveDirectory" class="ndmf-tr" style="flex-grow: 1;" />
             <ui:Button text="arc.open" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonOpenSaveDirectory" class="ndmf-tr" style="flex-grow: 0;" />
         </ui:VisualElement>
+        <ui:TextField label="arc.subfolder" name="FieldSubfolder" binding-path="Settings.Subfolder" class="ndmf-tr" />
+        <ui:TextField label="arc.file-name" name="FieldFileName" binding-path="Settings.FileName" class="ndmf-tr" />
+        <ui:Label tabindex="-1" name="LabelOutputPath" parse-escape-sequences="false" style="margin-left: 4px; margin-right: 4px; margin-top: 2px; white-space: normal; opacity: 0.7;" />
         <ui:Button text="arc.capture" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonCapture" class="ndmf-tr" style="margin-top: 8px;" />
         <ui:Button text="arc.reveal" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonReveal" class="ndmf-tr" />
         <ui:HelpBox name="StatusBox" style="display: none; margin-top: 8px;" />
