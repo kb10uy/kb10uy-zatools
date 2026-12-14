@@ -151,11 +151,10 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
 
         private string ResolveOutputPathPreview()
         {
-            var avatarName = TargetAvatar != null ? TargetAvatar.name : null;
             var timestamp = DateTime.Now;
             return Path.Combine(
-                AvatarReferenceCaptureProcess.ResolveOutputDirectory(Settings, avatarName, timestamp),
-                AvatarReferenceCaptureProcess.ResolveFileName(Settings, avatarName, timestamp, null)
+                AvatarReferenceCaptureProcess.ResolveOutputDirectory(Settings, TargetAvatar, timestamp),
+                AvatarReferenceCaptureProcess.ResolveFileName(Settings, TargetAvatar, timestamp, null)
             );
         }
 

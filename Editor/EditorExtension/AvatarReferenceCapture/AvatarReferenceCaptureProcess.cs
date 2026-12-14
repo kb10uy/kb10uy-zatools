@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
@@ -62,6 +63,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
         internal const string DefaultFileName = "{avatar}_{date}-{time}_{view}.png";
 
         private const string FileExtension = ".png";
+        private const string UntitledSceneName = "Untitled";
 
         private const float MarginRatio = 0.04f;
         private const float PerspectiveFieldOfView = 30.0f;
@@ -98,21 +100,21 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
             return Path.GetFullPath(directory, Path.GetDirectoryName(Application.dataPath));
         }
 
-        internal static string ResolveOutputDirectory(AvatarReferenceCaptureSettings settings, string avatarName, DateTime timestamp)
+        internal static string ResolveOutputDirectory(AvatarReferenceCaptureSettings settings, GameObject avatar, DateTime timestamp)
         {
             var segments = (settings.Subfolder ?? "")
                 .Split('/', '\\')
-                .Select((s) => ExpandPathSegment(s, avatarName, timestamp, null))
+                .Select((s) => ExpandPathSegment(s, avatar, timestamp, null))
                 .Where((s) => s.Length > 0);
             return Path.Combine(new[] { ResolveDirectory(settings.SaveDirectory) }.Concat(segments).ToArray());
         }
 
-        internal static string ResolveFileName(AvatarReferenceCaptureSettings settings, string avatarName, DateTime timestamp, string viewName)
+        internal static string ResolveFileName(AvatarReferenceCaptureSettings settings, GameObject avatar, DateTime timestamp, string viewName)
         {
             var template = RemoveFileExtension(settings.FileName ?? "");
             if (string.IsNullOrWhiteSpace(template)) template = RemoveFileExtension(DefaultFileName);
             if (!template.Contains("{view}")) template += "_{view}";
-            return ExpandPathSegment(template, avatarName, timestamp, viewName) + FileExtension;
+            return ExpandPathSegment(template, avatar, timestamp, viewName) + FileExtension;
         }
 
         private static string RemoveFileExtension(string fileName)
@@ -123,14 +125,21 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 : trimmed;
         }
 
-        private static string ExpandPathSegment(string segment, string avatarName, DateTime timestamp, string viewName)
+        private static string ExpandPathSegment(string segment, GameObject avatar, DateTime timestamp, string viewName)
         {
             var expanded = segment
                 .Replace("{date}", timestamp.ToString("yyyyMMdd"))
                 .Replace("{time}", timestamp.ToString("HHmmss"));
             if (viewName != null) expanded = expanded.Replace("{view}", viewName);
-            if (avatarName != null) expanded = expanded.Replace("{avatar}", avatarName);
+            expanded = expanded.Replace("{scene}", ResolveSceneName(avatar));
+            if (avatar != null) expanded = expanded.Replace("{avatar}", avatar.name);
             return SanitizeFileName(expanded).TrimStart().TrimEnd('.', ' ');
+        }
+
+        private static string ResolveSceneName(GameObject avatar)
+        {
+            var scene = avatar != null && avatar.scene.IsValid() ? avatar.scene : SceneManager.GetActiveScene();
+            return string.IsNullOrEmpty(scene.name) ? UntitledSceneName : scene.name;
         }
 
         internal static AvatarReferenceCaptureResult Capture(GameObject avatar, AvatarReferenceCaptureSettings settings)
@@ -140,7 +149,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                 .ToList();
             var geometry = CollectGeometry(avatar, renderers);
             var timestamp = DateTime.Now;
-            var result = new AvatarReferenceCaptureResult { OutputDirectory = ResolveOutputDirectory(settings, avatar.name, timestamp) };
+            var result = new AvatarReferenceCaptureResult { OutputDirectory = ResolveOutputDirectory(settings, avatar, timestamp) };
             if (geometry.Body.Count == 0) return result;
 
             var height = Mathf.Clamp(settings.Height, MinimumHeight, MaximumHeight);
@@ -159,7 +168,7 @@ namespace KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture
                     continue;
                 }
 
-                var path = Path.Combine(result.OutputDirectory, ResolveFileName(settings, avatar.name, timestamp, definition.Suffix));
+                var path = Path.Combine(result.OutputDirectory, ResolveFileName(settings, avatar, timestamp, definition.Suffix));
                 File.WriteAllBytes(path, stage.Render(FitFrame(points, definition, height, settings.FitToBounds)));
                 result.SavedPaths.Add(path);
             }

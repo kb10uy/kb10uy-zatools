@@ -625,14 +625,8 @@ msgstr "Right side"
 msgid "arc.view.top"
 msgstr "Top"
 
-msgid "arc.view.top:tooltip"
-msgstr "The front of the avatar faces the bottom of the image."
-
 msgid "arc.view.bottom"
 msgstr "Bottom"
-
-msgid "arc.view.bottom:tooltip"
-msgstr "The front of the avatar faces the top of the image."
 
 msgid "arc.view.diagonal-front"
 msgstr "Diagonal front (perspective)"
@@ -649,35 +643,17 @@ msgstr "Face side"
 msgid "arc.view.face-diagonal"
 msgstr "Face diagonal (perspective)"
 
-msgid "arc.view.face-front:tooltip"
-msgstr "Requires a humanoid avatar with the head bone assigned."
-
-msgid "arc.view.face-side:tooltip"
-msgstr "Requires a humanoid avatar with the head bone assigned."
-
-msgid "arc.view.face-diagonal:tooltip"
-msgstr "Requires a humanoid avatar with the head bone assigned."
-
 msgid "arc.output"
 msgstr "Output"
 
 msgid "arc.height"
 msgstr "Image height (px)"
 
-msgid "arc.height:tooltip"
-msgstr "Height of every image except the top and bottom views, which use the same scale as the front view. The width follows the size of the avatar."
-
 msgid "arc.fit-to-bounds"
 msgstr "Trim margins"
 
-msgid "arc.fit-to-bounds:tooltip"
-msgstr "When enabled, orthographic views are centered on the extent of the avatar instead of its origin axes. The scale stays the same."
-
 msgid "arc.transparent"
 msgstr "Transparent"
-
-msgid "arc.transparent:tooltip"
-msgstr "The alpha values written by the shaders are saved as they are."
 
 msgid "arc.background-color"
 msgstr "Background color"
@@ -685,26 +661,20 @@ msgstr "Background color"
 msgid "arc.headlight"
 msgstr "Light from the camera"
 
-msgid "arc.headlight:tooltip"
-msgstr "Lights the avatar from the capturing direction. Other lights in the scene are turned off while capturing."
-
 msgid "arc.save-path"
 msgstr "Save to"
-
-msgid "arc.save-path:tooltip"
-msgstr "Root folder of captured images. A relative path is resolved from the project folder."
 
 msgid "arc.subfolder"
 msgstr "Subfolder"
 
 msgid "arc.subfolder:tooltip"
-msgstr "Folder created under the root folder. {avatar}, {date} and {time} are replaced with the avatar name, the date (yyyyMMdd) and the time (HHmmss). Use / for nested folders. Leave empty to save directly in the root folder."
+msgstr "Available placeholders: {avatar}, {scene}, {date}, {time}"
 
 msgid "arc.file-name"
 msgstr "File name"
 
 msgid "arc.file-name:tooltip"
-msgstr "File name of each image. {view} is replaced with the view name, and {avatar}, {date} and {time} work as in the subfolder. _{view} is appended when {view} is missing. An existing file with the same name is overwritten."
+msgstr "Available placeholders: {avatar}, {scene}, {date}, {time}, {view}"
 
 msgid "arc.open"
 msgstr "Open..."

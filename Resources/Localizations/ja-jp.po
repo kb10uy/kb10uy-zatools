@@ -627,14 +627,8 @@ msgstr "右側面"
 msgid "arc.view.top"
 msgstr "上面"
 
-msgid "arc.view.top:tooltip"
-msgstr "アバターの正面が画像の下側になる向きで撮影します。"
-
 msgid "arc.view.bottom"
 msgstr "下面"
-
-msgid "arc.view.bottom:tooltip"
-msgstr "アバターの正面が画像の上側になる向きで撮影します。"
 
 msgid "arc.view.diagonal-front"
 msgstr "斜め前 (透視投影)"
@@ -651,35 +645,17 @@ msgstr "顔 側面"
 msgid "arc.view.face-diagonal"
 msgstr "顔 斜め前 (透視投影)"
 
-msgid "arc.view.face-front:tooltip"
-msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
-
-msgid "arc.view.face-side:tooltip"
-msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
-
-msgid "arc.view.face-diagonal:tooltip"
-msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
-
 msgid "arc.output"
 msgstr "出力"
 
 msgid "arc.height"
 msgstr "画像の高さ (px)"
 
-msgid "arc.height:tooltip"
-msgstr "上面・下面以外の画像の高さです。上面・下面は正面と同じ縮尺で撮影します。幅はアバターの大きさに合わせて決まります。"
-
 msgid "arc.fit-to-bounds"
 msgstr "余白を詰める"
 
-msgid "arc.fit-to-bounds:tooltip"
-msgstr "オンにすると、正投影のビューは原点の軸ではなくアバターの範囲の中央を画像の中央にして撮影します。縮尺は変わりません。"
-
 msgid "arc.transparent"
 msgstr "透過する"
-
-msgid "arc.transparent:tooltip"
-msgstr "シェーダーが出力したアルファ値をそのまま保存します。"
 
 msgid "arc.background-color"
 msgstr "背景色"
@@ -687,26 +663,20 @@ msgstr "背景色"
 msgid "arc.headlight"
 msgstr "カメラ方向からのライト"
 
-msgid "arc.headlight:tooltip"
-msgstr "撮影方向からアバターを照らします。撮影中は Scene 内の他のライトを無効にします。"
-
 msgid "arc.save-path"
 msgstr "保存先"
-
-msgid "arc.save-path:tooltip"
-msgstr "撮影した画像を保存するルートフォルダーです。相対パスはプロジェクトフォルダーからの相対として扱います。"
 
 msgid "arc.subfolder"
 msgstr "サブフォルダー"
 
 msgid "arc.subfolder:tooltip"
-msgstr "ルートフォルダーの下に作るフォルダーです。{avatar} はアバター名、{date} は日付 (yyyyMMdd)、{time} は時刻 (HHmmss) に置き換わります。/ で区切ると階層になります。空にするとルートフォルダーに直接保存します。"
+msgstr "使用可能な要素: {avatar}, {scene}, {date}, {time}"
 
 msgid "arc.file-name"
 msgstr "ファイル名"
 
 msgid "arc.file-name:tooltip"
-msgstr "各画像のファイル名です。{view} はビュー名に置き換わり、{avatar}、{date}、{time} はサブフォルダーと同じように使えます。{view} がない場合は末尾に _{view} を付けます。同名のファイルがある場合は上書きします。"
+msgstr "使用可能な要素: {avatar}, {scene}, {date}, {time}, {view}"
 
 msgid "arc.open"
 msgstr "開く..."
