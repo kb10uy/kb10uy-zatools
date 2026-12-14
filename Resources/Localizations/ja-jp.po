@@ -606,6 +606,114 @@ msgstr "件"
 msgid "mbsi.keys-header"
 msgstr "追加される BlendShape"
 
+msgid "arc.avatar"
+msgstr "アバター"
+
+msgid "arc.views"
+msgstr "撮影するビュー"
+
+msgid "arc.view.front"
+msgstr "正面"
+
+msgid "arc.view.back"
+msgstr "背面"
+
+msgid "arc.view.left"
+msgstr "左側面"
+
+msgid "arc.view.right"
+msgstr "右側面"
+
+msgid "arc.view.top"
+msgstr "上面"
+
+msgid "arc.view.top:tooltip"
+msgstr "アバターの正面が画像の下側になる向きで撮影します。"
+
+msgid "arc.view.bottom"
+msgstr "下面"
+
+msgid "arc.view.bottom:tooltip"
+msgstr "アバターの正面が画像の上側になる向きで撮影します。"
+
+msgid "arc.view.diagonal-front"
+msgstr "斜め前 (透視投影)"
+
+msgid "arc.view.diagonal-back"
+msgstr "斜め後ろ (透視投影)"
+
+msgid "arc.view.face-front"
+msgstr "顔 正面"
+
+msgid "arc.view.face-side"
+msgstr "顔 側面"
+
+msgid "arc.view.face-diagonal"
+msgstr "顔 斜め前 (透視投影)"
+
+msgid "arc.view.face-front:tooltip"
+msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
+
+msgid "arc.view.face-side:tooltip"
+msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
+
+msgid "arc.view.face-diagonal:tooltip"
+msgstr "Head ボーンが設定された Humanoid アバターでのみ撮影できます。"
+
+msgid "arc.output"
+msgstr "出力"
+
+msgid "arc.height"
+msgstr "画像の高さ (px)"
+
+msgid "arc.height:tooltip"
+msgstr "上面・下面以外の画像の高さです。上面・下面は正面と同じ縮尺で撮影します。幅はアバターの大きさに合わせて決まります。"
+
+msgid "arc.fit-to-bounds"
+msgstr "余白をアバターに合わせて詰める"
+
+msgid "arc.fit-to-bounds:tooltip"
+msgstr "オンにすると、正投影のビューは原点の軸ではなくアバターの範囲の中央を画像の中央にして撮影します。縮尺は変わりません。"
+
+msgid "arc.transparent"
+msgstr "背景を透過する"
+
+msgid "arc.transparent:tooltip"
+msgstr "シェーダーが出力したアルファ値をそのまま保存します。"
+
+msgid "arc.background-color"
+msgstr "背景色"
+
+msgid "arc.headlight"
+msgstr "カメラ方向からのライト"
+
+msgid "arc.headlight:tooltip"
+msgstr "撮影方向からアバターを照らします。撮影中は Scene 内の他のライトを無効にします。"
+
+msgid "arc.save-path"
+msgstr "保存先"
+
+msgid "arc.save-path:tooltip"
+msgstr "相対パスはプロジェクトフォルダーからの相対として扱います。"
+
+msgid "arc.open"
+msgstr "開く..."
+
+msgid "arc.capture"
+msgstr "撮影"
+
+msgid "arc.reveal"
+msgstr "撮影した画像を表示"
+
+msgid "arc.status.saved"
+msgstr "{0} 枚の画像を {1} に保存しました"
+
+msgid "arc.status.face-skipped"
+msgstr "アバターの頭部を特定できなかったため、顔のビューは撮影しませんでした。"
+
+msgid "arc.status.no-renderers"
+msgstr "アバターに表示中のメッシュがありません。"
+
 msgid "zax.diagnostic.invalid-token"
 msgstr "\"{0}\" は不正なトークンです"
 

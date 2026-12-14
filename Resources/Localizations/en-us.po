@@ -604,6 +604,114 @@ msgstr "key(s)"
 msgid "mbsi.keys-header"
 msgstr "Key(s) to be added"
 
+msgid "arc.avatar"
+msgstr "Avatar"
+
+msgid "arc.views"
+msgstr "Views to capture"
+
+msgid "arc.view.front"
+msgstr "Front"
+
+msgid "arc.view.back"
+msgstr "Back"
+
+msgid "arc.view.left"
+msgstr "Left side"
+
+msgid "arc.view.right"
+msgstr "Right side"
+
+msgid "arc.view.top"
+msgstr "Top"
+
+msgid "arc.view.top:tooltip"
+msgstr "The front of the avatar faces the bottom of the image."
+
+msgid "arc.view.bottom"
+msgstr "Bottom"
+
+msgid "arc.view.bottom:tooltip"
+msgstr "The front of the avatar faces the top of the image."
+
+msgid "arc.view.diagonal-front"
+msgstr "Diagonal front (perspective)"
+
+msgid "arc.view.diagonal-back"
+msgstr "Diagonal back (perspective)"
+
+msgid "arc.view.face-front"
+msgstr "Face front"
+
+msgid "arc.view.face-side"
+msgstr "Face side"
+
+msgid "arc.view.face-diagonal"
+msgstr "Face diagonal (perspective)"
+
+msgid "arc.view.face-front:tooltip"
+msgstr "Requires a humanoid avatar with the head bone assigned."
+
+msgid "arc.view.face-side:tooltip"
+msgstr "Requires a humanoid avatar with the head bone assigned."
+
+msgid "arc.view.face-diagonal:tooltip"
+msgstr "Requires a humanoid avatar with the head bone assigned."
+
+msgid "arc.output"
+msgstr "Output"
+
+msgid "arc.height"
+msgstr "Image height (px)"
+
+msgid "arc.height:tooltip"
+msgstr "Height of every image except the top and bottom views, which use the same scale as the front view. The width follows the size of the avatar."
+
+msgid "arc.fit-to-bounds"
+msgstr "Trim margins to the avatar"
+
+msgid "arc.fit-to-bounds:tooltip"
+msgstr "When enabled, orthographic views are centered on the extent of the avatar instead of its origin axes. The scale stays the same."
+
+msgid "arc.transparent"
+msgstr "Transparent background"
+
+msgid "arc.transparent:tooltip"
+msgstr "The alpha values written by the shaders are saved as they are."
+
+msgid "arc.background-color"
+msgstr "Background color"
+
+msgid "arc.headlight"
+msgstr "Light from the camera"
+
+msgid "arc.headlight:tooltip"
+msgstr "Lights the avatar from the capturing direction. Other lights in the scene are turned off while capturing."
+
+msgid "arc.save-path"
+msgstr "Save to"
+
+msgid "arc.save-path:tooltip"
+msgstr "A relative path is resolved from the project folder."
+
+msgid "arc.open"
+msgstr "Open..."
+
+msgid "arc.capture"
+msgstr "Capture"
+
+msgid "arc.reveal"
+msgstr "Show captured images"
+
+msgid "arc.status.saved"
+msgstr "Saved {0} image(s) to {1}"
+
+msgid "arc.status.face-skipped"
+msgstr "Face views were skipped because the head of the avatar could not be determined."
+
+msgid "arc.status.no-renderers"
+msgstr "No visible mesh was found in the avatar."
+
 msgid "zax.diagnostic.invalid-token"
 msgstr "Unrecognized token \"{0}\"."
 

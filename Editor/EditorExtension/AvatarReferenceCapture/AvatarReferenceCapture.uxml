@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <ui:VisualElement style="flex-grow: 1;">
+        <uie:ObjectField label="arc.avatar" name="FieldAvatar" type="UnityEngine.GameObject, UnityEngine.CoreModule" binding-path="TargetAvatar" class="ndmf-tr" />
+        <ui:Label tabindex="-1" text="arc.views" parse-escape-sequences="true" display-tooltip-when-elided="true" class="ndmf-tr" style="margin-left: 4px; margin-top: 8px; -unity-font-style: bold;" />
+        <ui:Toggle label="arc.view.front" name="FieldViewFront" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.back" name="FieldViewBack" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.left" name="FieldViewLeft" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.right" name="FieldViewRight" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.top" name="FieldViewTop" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.bottom" name="FieldViewBottom" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.diagonal-front" name="FieldViewDiagonalFront" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.diagonal-back" name="FieldViewDiagonalBack" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.face-front" name="FieldViewFaceFront" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.face-side" name="FieldViewFaceSide" class="ndmf-tr" />
+        <ui:Toggle label="arc.view.face-diagonal" name="FieldViewFaceDiagonal" class="ndmf-tr" />
+        <ui:Label tabindex="-1" text="arc.output" parse-escape-sequences="true" display-tooltip-when-elided="true" class="ndmf-tr" style="margin-left: 4px; margin-top: 8px; -unity-font-style: bold;" />
+        <ui:IntegerField label="arc.height" name="FieldHeight" binding-path="Settings.Height" is-delayed="true" class="ndmf-tr" />
+        <ui:Toggle label="arc.fit-to-bounds" name="FieldFitToBounds" binding-path="Settings.FitToBounds" class="ndmf-tr" />
+        <ui:Toggle label="arc.transparent" name="FieldTransparent" binding-path="Settings.TransparentBackground" class="ndmf-tr" />
+        <uie:ColorField label="arc.background-color" name="FieldBackgroundColor" show-alpha="false" class="ndmf-tr" />
+        <ui:Toggle label="arc.headlight" name="FieldHeadlight" binding-path="Settings.UseHeadlight" class="ndmf-tr" />
+        <ui:VisualElement style="flex-grow: 0; flex-direction: row;">
+            <ui:TextField picking-mode="Ignore" label="arc.save-path" name="FieldSaveDirectory" binding-path="Settings.SaveDirectory" class="ndmf-tr" style="flex-grow: 1;" />
+            <ui:Button text="arc.open" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonOpenSaveDirectory" class="ndmf-tr" style="flex-grow: 0;" />
+        </ui:VisualElement>
+        <ui:Button text="arc.capture" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonCapture" class="ndmf-tr" style="margin-top: 8px;" />
+        <ui:Button text="arc.reveal" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ButtonReveal" class="ndmf-tr" />
+        <ui:HelpBox name="StatusBox" style="display: none; margin-top: 8px;" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEditor;
 using Newtonsoft.Json;
+using KusakaFactory.Zatools.EditorExtension.AvatarReferenceCapture;
 
 namespace KusakaFactory.Zatools
 {
@@ -11,6 +12,7 @@ namespace KusakaFactory.Zatools
         {
             public bool EnableAsvScanUnmergedArmature = false;
             public bool ClearUndoOnExitingPlayMode = false;
+            public AvatarReferenceCaptureSettings AvatarReferenceCapture = new AvatarReferenceCaptureSettings();
         }
 
         [MenuItem(MENU_PREFIX_ASV + "Scan suspicious unmerged armature")]
@@ -93,7 +95,7 @@ namespace KusakaFactory.Zatools
             }
         }
 
-        private static void Save()
+        internal static void Save()
         {
             var configJson = JsonConvert.SerializeObject(_current);
             EditorUserSettings.SetConfigValue(EDITOR_USER_SETTINGS_KEY, configJson);
